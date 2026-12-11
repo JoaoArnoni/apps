@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vistorias">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Vistorias do Dia · Ecoviva Vista Bela</title>
+<style>
+:root{
+  --bg:#f3f5f4;--card:#fff;--ink:#16211f;--mut:#6b7774;--line:#e2e7e5;
+  --pri:#0f3d3e;--pri2:#17625f;
+  --ap:#1e9e5a;--rs:#e0a100;--na:#d64545;--ca:#7b8794;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+
+/* topo */
+.top{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:12px 16px 12px;padding-top:max(12px,env(safe-area-inset-top))}
+.top .row{display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;font-weight:700;flex:1;line-height:1.2}
+.top h1 small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.save{font-size:11.5px;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.14);white-space:nowrap}
+.save.err{background:#d64545}
+.back{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.14);font-size:20px;line-height:36px;text-align:center;flex:none}
+
+.wrap{padding:14px}
+.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:12px}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.name{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:#fafbfb}
+
+/* calendário */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead b{font-size:17px;text-transform:capitalize}
+.nav{width:38px;height:38px;border-radius:10px;background:#eef2f1;font-size:18px}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wk div{text-align:center;font-size:11.5px;color:var(--mut);font-weight:600;padding-bottom:4px}
+.d{aspect-ratio:1;border-radius:12px;background:#f6f8f7;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:600;position:relative}
+.d.o{visibility:hidden}
+.d.t{outline:2px solid var(--pri2)}
+.d.h{background:var(--pri);color:#fff}
+.d .n{font-size:10px;font-weight:700;margin-top:2px;background:var(--rs);color:#fff;border-radius:10px;padding:0 6px;line-height:15px}
+.d.h .n{background:#fff;color:var(--pri)}
+.today{width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700;font-size:15px}
+
+/* dia */
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sum div{border-radius:12px;padding:8px 4px;text-align:center;color:#fff}
+.sum b{display:block;font-size:20px;line-height:1.1}
+.sum span{font-size:10.5px;font-weight:600;opacity:.95}
+.tot{font-size:13px;color:var(--mut);margin-top:8px;text-align:center}
+.find{display:flex;gap:8px}
+.find input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:#fafbfb}
+.find button{background:var(--pri2);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
+.towers{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.towers::-webkit-scrollbar{display:none}
+.tw{flex:none;min-width:54px;padding:9px 10px;border-radius:12px;background:#eef2f1;font-weight:700;font-size:14px;position:relative}
+.tw.on{background:var(--pri);color:#fff}
+.tw i{position:absolute;top:-5px;right:-4px;background:var(--rs);color:#fff;font-style:normal;font-size:10px;border-radius:10px;padding:0 5px;line-height:16px}
+.blk{margin-top:14px}
+.blk h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;color:var(--pri)}
+.blk h3 span{color:var(--mut);font-weight:500;font-size:12px}
+.fl{display:grid;grid-template-columns:52px repeat(4,1fr);gap:6px;margin-bottom:6px;align-items:center}
+.fl em{font-style:normal;font-size:11px;color:var(--mut);font-weight:600}
+.apt{height:46px;border-radius:10px;background:#f1f4f3;border:1px solid var(--line);font-weight:700;font-size:14px;position:relative}
+.apt.s{color:#fff;border-color:transparent}
+.apt small{position:absolute;top:2px;right:5px;font-size:10px}
+
+.list .it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px}
+.it b{font-size:15px}
+.it p{margin:2px 0 0;font-size:13px;color:var(--mut);white-space:pre-wrap}
+.it .hr{margin-left:auto;font-size:12px;color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:8px}
+
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{padding:13px;border-radius:12px;font-weight:700;font-size:14.5px;background:#eef2f1}
+.btn.p{background:var(--pri);color:#fff;grid-column:1/-1;font-size:16px;padding:15px}
+
+/* folha do apto */
+.ov{position:fixed;inset:0;background:rgba(10,20,18,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sh{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.sh h2{margin:0;font-size:22px}
+.sh .sub{color:var(--mut);font-size:13px;margin:2px 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.op{padding:16px 10px;border-radius:14px;border:2px solid var(--line);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff}
+.op .ic{width:34px;height:34px;border-radius:50%;color:#fff;font-size:18px;line-height:34px;text-align:center}
+.op.on{color:#fff}
+.op.on .ic{background:rgba(255,255,255,.25)!important}
+.obs{margin-top:14px;display:none}
+.obs.on{display:block}
+.obs textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;resize:vertical;background:#fafbfb}
+.warn{color:var(--na);font-size:13px;margin-top:6px;display:none}
+.shb{display:flex;gap:8px;margin-top:14px}
+.shb button{flex:1;padding:14px;border-radius:12px;font-weight:700;font-size:15px;background:#eef2f1}
+.shb .sv{background:var(--pri);color:#fff;flex:2}
+.shb .rm{color:var(--na)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16211f;color:#fff;padding:10px 16px;border-radius:24px;font-size:14px;z-index:40;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{font-size:12px;color:var(--mut);text-align:center;padding:8px 20px;line-height:1.5}
+.lnk{color:var(--pri2);font-weight:700;text-decoration:underline}
+
+/* relatório (só na impressão) */
+#rep{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  .app,.ov,.toast{display:none!important}
+  #rep{display:block;font-size:11.5pt;color:#111}
+  #rep h1{font-size:18pt;margin:0}
+  #rep .rh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f3d3e;padding-bottom:8px;margin-bottom:12px}
+  #rep .rh p{margin:2px 0;color:#444}
+  #rep .rs{display:flex;gap:8px;margin-bottom:14px}
+  #rep .rs div{flex:1;border:1px solid #ccc;border-left:6px solid;border-radius:6px;padding:6px 8px}
+  #rep .rs b{font-size:16pt;display:block}
+  #rep table{width:100%;border-collapse:collapse}
+  #rep th{background:#0f3d3e;color:#fff;text-align:left;padding:6px 8px;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #rep td{border-bottom:1px solid #ddd;padding:7px 8px;vertical-align:top}
+  #rep tr{page-break-inside:avoid}
+  #rep .tag{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;font-weight:700;font-size:9.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;white-space:nowrap}
+  #rep .sig{margin-top:40px;display:flex;justify-content:space-between;gap:40px}
+  #rep .sig div{flex:1;border-top:1px solid #333;text-align:center;padding-top:4px;font-size:10pt}
+  #rep .ft{margin-top:16px;font-size:9pt;color:#777}
+  #rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== CALENDÁRIO ===== -->
+  <section id="vCal">
+    <div class="top"><div class="row">
+      <h1>Vistorias do Dia<small>Ecoviva Vista Bela</small></h1>
+      <span class="save" id="sv1">✓ Salvo no aparelho</span>
+    </div></div>
+    <div class="wrap">
+      <div class="card" id="inst" hidden style="background:#fff7e0;border:1px solid #f0d27a">
+        <b style="font-size:15px">📲 Instale para salvar seus dados</b>
+        <p style="margin:6px 0 0;font-size:14px;line-height:1.45">No iPhone: toque em <b>Compartilhar</b> (quadrado com seta ↑) → <b>Adicionar à Tela de Início</b>. Depois abra sempre pelo ícone <b>Vistorias</b>.<br><small style="color:#6b7774">Pelo navegador, os registros podem se perder.</small></p>
+      </div>
+      <div class="card">
+        <div class="lbl">Vistoriador</div>
+        <input class="name" id="nome" placeholder="Seu nome (sai no relatório)" autocomplete="name">
+      </div>
+      <div class="card">
+        <div class="calhead">
+          <button class="nav" id="prev">‹</button>
+          <b id="mes"></b>
+          <button class="nav" id="next">›</button>
+        </div>
+        <div class="wk"><div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div></div>
+        <div class="grid" id="grid"></div>
+        <button class="today" id="hoje">Abrir hoje</button>
+      </div>
+      <div class="foot">
+        Os dados ficam salvos só neste celular.<br>
+        <span class="lnk" id="bkExp">Fazer backup</span> · <span class="lnk" id="bkImp">Restaurar backup</span>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DIA ===== -->
+  <section id="vDay" hidden>
+    <div class="top"><div class="row">
+      <button class="back" id="voltar">‹</button>
+      <h1 id="dTit"></h1>
+      <span class="save" id="sv2">✓ Salvo no aparelho</span>
+    </div></div>
+    <div class="wrap">
+      <div class="card">
+        <div class="sum" id="sum"></div>
+        <div class="tot" id="tot"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Ir direto ao apto</div>
+        <form class="find" id="fFind"><input id="qApt" inputmode="numeric" placeholder="Ex.: 1023"><button>Abrir</button></form>
+      </div>
+      <div class="card">
+        <div class="lbl">Torre</div>
+        <div class="towers" id="towers"></div>
+        <div id="blocks"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Registros do dia</div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="acts">
+        <button class="btn p" id="print">🖨️ Imprimir relatório do dia</button>
+        <button class="btn" id="share">💬 Enviar resumo</button>
+        <button class="btn" id="csv">📄 Exportar CSV</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== FOLHA DO APARTAMENTO ===== -->
+<div class="ov" id="ov">
+  <div class="sh">
+    <h2 id="aTit"></h2>
+    <div class="sub" id="aSub"></div>
+    <div class="opts" id="opts"></div>
+    <div class="obs" id="obsBox">
+      <div class="lbl" id="obsLbl"></div>
+      <textarea id="obs"></textarea>
+      <div class="warn" id="warn">Escreva as ressalvas antes de salvar.</div>
+    </div>
+    <div class="shb">
+      <button class="rm" id="rm">Remover</button>
+      <button id="cl">Fechar</button>
+      <button class="sv" id="ok">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="rep"></div>
+
+<script>
+/* ---------- estrutura da obra ----------
+   9 torres · torre N = blocos 2N-1 e 2N
+   4 pavimentos por bloco (0 = térreo, 1, 2, 3) · 4 unidades por pavimento
+   número do apto = bloco + andar + unidade (ex.: 101, 1023)            */
+const TORRES = 9, ANDARES = 4, UNID = 4;
+const ST = {
+  ap:{l:'Aprovado',             c:'var(--ap)', hex:'#1e9e5a', i:'✓', e:'✅'},
+  rs:{l:'Aprovado c/ ressalva', c:'var(--rs)', hex:'#e0a100', i:'!', e:'⚠️'},
+  na:{l:'Não aprovado',         c:'var(--na)', hex:'#d64545', i:'✕', e:'❌'},
+  ca:{l:'Cancelado',            c:'var(--ca)', hex:'#7b8794', i:'⊘', e:'⛔'}
+};
+const ORDER = ['ap','rs','na','ca'];
+const KEY = 'vb_vistorias_v1', NKEY = 'vb_vistoriador';
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const br = s => s.split('-').reverse().join('/');
+const andarNome = a => a===0 ? 'Térreo' : a+'º andar';
+const esc = s => String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function parseApt(n){
+  n = String(n).trim();
+  if(!/^\d{3,4}$/.test(n)) return null;
+  const u = +n.slice(-1), a = +n.slice(-2,-1), b = +n.slice(0,-2);
+  if(b<1 || b>TORRES*2 || a<0 || a>=ANDARES || u<1 || u>UNID) return null;
+  return {num:n, bloco:b, andar:a, unid:u, torre:Math.ceil(b/2)};
+}
+const aptNum = (b,a,u) => ''+b+a+u;
+
+/* ---------- armazenamento ---------- */
+let db = {};
+try{ db = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ db = {}; }
+function setSave(ok, msg){
+  ['sv1','sv2'].forEach(id=>{
+    const el=$(id);
+    el.textContent = ok ? '✓ Salvo no aparelho' : (msg||'⚠ NÃO está salvando');
+    el.classList.toggle('err',!ok);
+  });
+}
+function persist(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(db));
+    if(localStorage.getItem(KEY)===null) throw 0;
+    setSave(true);
+  }catch(e){
+    setSave(false);
+    toast('Erro ao salvar! Abra este arquivo no Chrome.');
+  }
+}
+(function testStorage(){
+  try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); setSave(true); }
+  catch(e){ setSave(false,'⚠ Navegador não salva'); }
+})();
+
+$('nome').value = localStorage.getItem(NKEY) || '';
+$('nome').addEventListener('input', e=>{ try{localStorage.setItem(NKEY, e.target.value.trim())}catch(_){} });
+
+/* ---------- calendário ---------- */
+const hojeD = new Date();
+let mes = new Date(hojeD.getFullYear(), hojeD.getMonth(), 1);
+let dia = iso(hojeD);
+let torre = 1;
+
+function renderCal(){
+  $('mes').textContent = mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const first = mes.getDay(), dias = new Date(mes.getFullYear(), mes.getMonth()+1, 0).getDate();
+  let h = '';
+  for(let i=0;i<first;i++) h += '<div class="d o"></div>';
+  for(let d=1; d<=dias; d++){
+    const k = mes.getFullYear()+'-'+pad(mes.getMonth()+1)+'-'+pad(d);
+    const n = Object.keys(db[k]||{}).length;
+    const cls = 'd' + (k===iso(hojeD)?' t':'') + (n?' h':'');
+    h += `<button class="${cls}" data-k="${k}">${d}${n?`<span class="n">${n}</span>`:''}</button>`;
+  }
+  $('grid').innerHTML = h;
+}
+$('grid').onclick = e => { const b=e.target.closest('[data-k]'); if(b) openDay(b.dataset.k); };
+$('prev').onclick = ()=>{ mes.setMonth(mes.getMonth()-1); renderCal(); };
+$('next').onclick = ()=>{ mes.setMonth(mes.getMonth()+1); renderCal(); };
+$('hoje').onclick = ()=> openDay(iso(hojeD));
+$('voltar').onclick = ()=>{ $('vDay').hidden=true; $('vCal').hidden=false; renderCal(); scrollTo(0,0); };
+
+/* ---------- dia ---------- */
+function openDay(k){
+  dia = k;
+  const d = new Date(k+'T12:00:00');
+  $('dTit').innerHTML = d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'}) +
+    `<small style="text-transform:capitalize">${d.toLocaleDateString('pt-BR',{weekday:'long'})} · ${br(k).slice(-4)}</small>`;
+  $('vCal').hidden = true; $('vDay').hidden = false; scrollTo(0,0);
+  renderDay();
+}
+function dayRecs(){ return db[dia] || {}; }
+
+function renderDay(){
+  const r = dayRecs(), keys = Object.keys(r);
+  const cnt = {ap:0,rs:0,na:0,ca:0}; keys.forEach(k=>cnt[r[k].s]++);
+  $('sum').innerHTML = ORDER.map(s=>`<div style="background:${ST[s].c}"><b>${cnt[s]}</b><span>${s==='rs'?'C/ ressalva':ST[s].l}</span></div>`).join('');
+  $('tot').textContent = keys.length ? `${keys.length} apartamento(s) registrados neste dia` : 'Nenhuma vistoria registrada ainda';
+
+  // abas de torre
+  let th='';
+  for(let t=1;t<=TORRES;t++){
+    const n = keys.filter(k=>parseApt(k)?.torre===t).length;
+    th += `<button class="tw ${t===torre?'on':''}" data-t="${t}">T${t}${n?`<i>${n}</i>`:''}</button>`;
+  }
+  $('towers').innerHTML = th;
+  $('towers').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});
+
+  // blocos da torre
+  let bh='';
+  [2*torre-1, 2*torre].forEach(b=>{
+    bh += `<div class="blk"><h3>Bloco ${b}<span>Torre ${torre}</span></h3>`;
+    for(let a=ANDARES-1;a>=0;a--){
+      bh += `<div class="fl"><em>${a===0?'Térreo':a+'º'}</em>`;
+      for(let u=1;u<=UNID;u++){
+        const n = aptNum(b,a,u), rec = r[n];
+        bh += rec
+          ? `<button class="apt s" data-a="${n}" style="background:${ST[rec.s].c}">${n}<small>${ST[rec.s].i}</small></button>`
+          : `<button class="apt" data-a="${n}">${n}</button>`;
+      }
+      bh += '</div>';
+    }
+    bh += '</div>';
+  });
+  $('blocks').innerHTML = bh;
+
+  // lista
+  const sorted = keys.sort((a,b)=>+a - +b);
+  $('list').innerHTML = sorted.length ? sorted.map(k=>{
+    const x=r[k];
+    return `<div class="it" data-a="${k}"><span class="dot" style="background:${ST[x.s].c}"></span>
+      <div><b>Apto ${k}</b> · ${ST[x.s].l}${x.o?`<p>${esc(x.o)}</p>`:''}</div><span class="hr">${x.h||''}</span></div>`;
+  }).join('') : '<div class="empty">Toque em um apartamento para registrar.</div>';
+}
+$('towers').onclick = e => { const b=e.target.closest('[data-t]'); if(b){ torre=+b.dataset.t; renderDay(); } };
+$('blocks').onclick = e => { const b=e.target.closest('[data-a]'); if(b) openApt(b.dataset.a); };
+$('list').onclick   = e => { const b=e.target.closest('[data-a]'); if(b) openApt(b.dataset.a); };
+$('fFind').onsubmit = e => {
+  e.preventDefault();
+  const p = parseApt($('qApt').value);
+  if(!p){ toast('Apto não existe. Ex.: 101, 1023, 1834'); return; }
+  torre = p.torre; renderDay(); $('qApt').value=''; $('qApt').blur(); openApt(p.num);
+};
+
+/* ---------- folha do apto ---------- */
+let cur = null, sel = null;
+function openApt(n){
+  const p = parseApt(n); cur = n;
+  const rec = dayRecs()[n];
+  sel = rec ? rec.s : null;
+  $('aTit').textContent = 'Apto ' + n;
+  $('aSub').textContent = `Torre ${p.torre} · Bloco ${p.bloco} · ${andarNome(p.andar)} · Final ${p.unid} — ${br(dia)}`;
+  $('obs').value = rec ? (rec.o||'') : '';
+  $('rm').style.display = rec ? '' : 'none';
+  $('warn').style.display = 'none';
+  drawOpts();
+  $('ov').classList.add('on');
+}
+function drawOpts(){
+  $('opts').innerHTML = ORDER.map(s=>{
+    const on = sel===s;
+    return `<button class="op ${on?'on':''}" data-s="${s}" style="${on?`background:${ST[s].c};border-color:${ST[s].c}`:''}">
+      <span class="ic" style="background:${ST[s].c}">${ST[s].i}</span>${ST[s].l}</button>`;
+  }).join('');
+  const box=$('obsBox');
+  if(sel && sel!=='ap'){
+    box.classList.add('on');
+    $('obsLbl').textContent = sel==='rs' ? 'Quais são as ressalvas? (obrigatório)' : sel==='na' ? 'Motivo da reprovação (opcional)' : 'Motivo do cancelamento (opcional)';
+    $('obs').placeholder = sel==='rs' ? 'Ex.: rejunte banheiro, ajuste porta dorm. 02…' : 'Opcional';
+  } else box.classList.remove('on');
+}
+$('opts').onclick = e => {
+  const b = e.target.closest('[data-s]'); if(!b) return;
+  sel = b.dataset.s; $('warn').style.display='none';
+  if(sel==='ap'){ save(); return; }          // aprovado = 1 toque e pronto
+  drawOpts(); setTimeout(()=>$('obs').focus(),50);
+};
+function save(){
+  if(!sel){ toast('Escolha uma opção'); return; }
+  const o = $('obs').value.trim();
+  if(sel==='rs' && !o){ $('warn').style.display='block'; $('obs').focus(); return; }
+  const now = new Date();
+  (db[dia] = db[dia] || {})[cur] = { s:sel, o: sel==='ap' ? '' : o, h: pad(now.getHours())+':'+pad(now.getMinutes()) };
+  persist(); closeApt(); renderDay();
+  toast(`Apto ${cur}: ${ST[sel].l}`);
+}
+function closeApt(){ $('ov').classList.remove('on'); }
+$('ok').onclick = save;
+$('cl').onclick = closeApt;
+$('ov').onclick = e => { if(e.target.id==='ov') closeApt(); };
+$('rm').onclick = () => {
+  if(!confirm('Remover o registro do apto '+cur+' neste dia?')) return;
+  delete db[dia][cur]; if(!Object.keys(db[dia]).length) delete db[dia];
+  persist(); closeApt(); renderDay(); toast('Registro removido');
+};
+
+/* ---------- relatório ---------- */
+function nomeOk(){
+  let n = $('nome').value.trim();
+  if(!n){
+    n = (prompt('Seu nome para o relatório:')||'').trim();
+    if(n){ $('nome').value=n; try{localStorage.setItem(NKEY,n)}catch(_){} }
+  }
+  return n || '—';
+}
+$('print').onclick = () => {
+  const r = dayRecs(), keys = Object.keys(r).sort((a,b)=>+a - +b);
+  if(!keys.length){ toast('Nenhuma vistoria neste dia'); return; }
+  const nome = nomeOk();
+  const cnt = {ap:0,rs:0,na:0,ca:0}; keys.forEach(k=>cnt[r[k].s]++);
+  const d = new Date(dia+'T12:00:00');
+  $('rep').innerHTML = `
+    <div class="rh">
+      <div><h1>Relatório de Vistorias</h1><p>Ecoviva Vista Bela</p></div>
+      <div style="text-align:right"><p><b>${d.toLocaleDateString('pt-BR',{weekday:'long'})}, ${br(dia)}</b></p><p>Vistoriador: <b>${esc(nome)}</b></p></div>
+    </div>
+    <div class="rs">
+      <div style="border-left-color:#16211f"><b>${keys.length}</b>Total</div>
+      ${ORDER.map(s=>`<div style="border-left-color:${ST[s].hex}"><b>${cnt[s]}</b>${ST[s].l}</div>`).join('')}
+    </div>
+    <table>
+      <thead><tr><th style="width:12%">Apto</th><th style="width:22%">Local</th><th style="width:22%">Resultado</th><th>Ressalvas / observações</th><th style="width:8%">Hora</th></tr></thead>
+      <tbody>${keys.map(k=>{
+        const p=parseApt(k), x=r[k];
+        return `<tr><td><b>${k}</b></td><td>T${p.torre} · Bl ${p.bloco} · ${andarNome(p.andar)}</td>
+          <td><span class="tag" style="background:${ST[x.s].hex}">${ST[x.s].l}</span></td>
+          <td style="white-space:pre-wrap">${esc(x.o)||'—'}</td><td>${x.h||''}</td></tr>`;
+      }).join('')}</tbody>
+    </table>
+    <div class="sig"><div>${esc(nome)}</div><div>Responsável / Engenharia</div></div>
+    <div class="ft">Gerado em ${new Date().toLocaleString('pt-BR')}</div>`;
+  setTimeout(()=>window.print(), 80);
+};
+
+/* ---------- resumo para WhatsApp ---------- */
+$('share').onclick = async () => {
+  const r = dayRecs(), keys = Object.keys(r).sort((a,b)=>+a - +b);
+  if(!keys.length){ toast('Nenhuma vistoria neste dia'); return; }
+  const nome = nomeOk();
+  const cnt = {ap:0,rs:0,na:0,ca:0}; keys.forEach(k=>cnt[r[k].s]++);
+  let t = `*Vistorias ${br(dia)} — ${nome}*\nEcoviva Vista Bela\n`;
+  t += `Total: ${keys.length} | ✅ ${cnt.ap} | ⚠️ ${cnt.rs} | ❌ ${cnt.na} | ⛔ ${cnt.ca}\n\n`;
+  t += keys.map(k=>{ const x=r[k]; return `${ST[x.s].e} *${k}* — ${ST[x.s].l}${x.o?': '+x.o.replace(/\n+/g,'; '):''}`; }).join('\n');
+  try{
+    if(navigator.share){ await navigator.share({text:t}); return; }
+  }catch(e){ if(e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(t); toast('Resumo copiado — cole no grupo'); }
+  catch(e){ prompt('Copie o resumo:', t); }
+};
+
+/* ---------- CSV ---------- */
+function download(name, data, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data],{type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('csv').onclick = () => {
+  const r = dayRecs(), keys = Object.keys(r).sort((a,b)=>+a - +b);
+  if(!keys.length){ toast('Nenhuma vistoria neste dia'); return; }
+  const q = s => '"'+String(s||'').replace(/"/g,'""')+'"';
+  const nome = $('nome').value.trim();
+  let c = 'Data;Vistoriador;Apto;Torre;Bloco;Andar;Resultado;Observacoes;Hora\n';
+  keys.forEach(k=>{ const p=parseApt(k), x=r[k];
+    c += [br(dia),q(nome),k,p.torre,p.bloco,andarNome(p.andar),ST[x.s].l,q(x.o),x.h].join(';')+'\n'; });
+  download(`vistorias_${dia}.csv`, '﻿'+c, 'text/csv;charset=utf-8');
+};
+
+/* ---------- backup ---------- */
+$('bkExp').onclick = () => download(`backup_vistorias_${iso(new Date())}.json`,
+  JSON.stringify({v:1, nome:$('nome').value.trim(), db}), 'application/json');
+$('bkImp').onclick = () => $('bkFile').click();
+$('bkFile').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const j = JSON.parse(rd.result); if(!j.db) throw 0;
+      if(!confirm('Restaurar o backup? Registros do backup serão juntados aos atuais.')) return;
+      for(const d in j.db){ db[d] = Object.assign(db[d]||{}, j.db[d]); }
+      persist(); renderCal(); toast('Backup restaurado');
+    }catch(_){ toast('Arquivo de backup inválido'); }
+  };
+  rd.readAsText(f); e.target.value='';
+};
+
+/* ---------- toast ---------- */
+let tt;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200); }
+
+renderCal();
+
+/* ---------- app instalável / offline ---------- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+(function(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  if(!standalone && (ios || location.protocol==='file:')) $('inst').hidden = false;
+})();
+</script>
+</body>
+</html>
