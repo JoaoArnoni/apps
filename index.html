@@ -199,7 +199,7 @@ input,textarea{font:inherit}
         <div class="list" id="list"></div>
       </div>
       <div class="acts">
-        <button class="btn p" id="print">🖨️ Imprimir relatório do dia</button>
+        <button class="btn p" id="print">📄 Gerar PDF do dia</button>
         <button class="btn" id="share">💬 Enviar resumo</button>
         <button class="btn" id="csv">📄 Exportar CSV</button>
       </div>
@@ -534,5 +534,6 @@ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().c
   if(!standalone && (ios || location.protocol==='file:')) $('inst').hidden = false;
 })();
 </script>
+<script src="pdf.js"></script>
 </body>
 </html>
